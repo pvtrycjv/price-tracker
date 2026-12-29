@@ -311,42 +311,63 @@ def check_price(url, page):
 
             print("\n--- MANGO DETECTED ---")
 
+            # Wait for the product title to appear
+            try:
+                page.wait_for_selector(
+                    "h1.ZZ5oCa_title",
+                    timeout=15000
+                )
+            except Exception:
+                print("Mango title selector did not appear")
+
+            # DEBUG: Check what Playwright can actually see
+            print("MANGO PAGE TITLE:", page.title())
+            print("MANGO FINAL URL:", page.url)
+
+            print(
+                "TITLE ELEMENT COUNT:",
+                page.locator("h1.ZZ5oCa_title").count()
+            )
+
+            print(
+                "PRICE ELEMENT COUNT:",
+                page.locator("span._3MmknW_className").count()
+            )
+
             # PRODUCT NAME
             try:
-                mango_title = page.query_selector("h1.ZZ5oCa_title")
+                mango_title = page.locator(
+                    "h1.ZZ5oCa_title"
+                ).first
 
-                if mango_title:
-                    title_text = mango_title.inner_text().strip()
-
-                    if title_text:
-                        name = title_text
-                        print("MANGO TITLE:", name)
+                if mango_title.count() > 0:
+                    name = mango_title.inner_text().strip()
+                    print("MANGO TITLE:", name)
 
             except Exception as e:
                 print("Mango title error:", e)
 
             # CURRENT PRICE
             try:
-                mango_prices = page.query_selector_all(
+                mango_prices = page.locator(
                     "span._3MmknW_className"
                 )
 
-                for element in mango_prices:
+                for i in range(mango_prices.count()):
 
-                    text = element.inner_text().strip()
+                    text = mango_prices.nth(i).inner_text().strip()
 
                     print("MANGO PRICE ELEMENT:", text)
 
                     if "Aktualna cena" in text:
 
                         match = re.search(
-                    r"(\d[\d\s\xa0]*[.,]\d{2})",
+                            r"(\d[\d\s\xa0]*[.,]\d{2})",
                             text
                         )
 
                         if match:
                             price = parse_price(match.group(1))
-
                             print("MANGO CURRENT PRICE:", price)
                             break
 
