@@ -303,6 +303,57 @@ def check_price(url, page):
         # PRODUCT NAME
         # =====================================================
 
+        # =====================================================
+        # MANGO-SPECIFIC EXTRACTION
+        # =====================================================
+
+        if "shop.mango.com" in url:
+
+            print("\n--- MANGO DETECTED ---")
+
+            # PRODUCT NAME
+            try:
+                mango_title = page.query_selector("h1.ZZ5oCa_title")
+
+                if mango_title:
+                    title_text = mango_title.inner_text().strip()
+
+                    if title_text:
+                        name = title_text
+                        print("MANGO TITLE:", name)
+
+            except Exception as e:
+                print("Mango title error:", e)
+
+            # CURRENT PRICE
+            try:
+                mango_prices = page.query_selector_all(
+                    "span._3MmknW_className"
+                )
+
+                for element in mango_prices:
+
+                    text = element.inner_text().strip()
+
+                    print("MANGO PRICE ELEMENT:", text)
+
+                    if "Aktualna cena" in text:
+
+                        match = re.search(
+                    r"(\d[\d\s\xa0]*[.,]\d{2})",
+                            text
+                        )
+
+                        if match:
+                            price = parse_price(match.group(1))
+
+                            print("MANGO CURRENT PRICE:", price)
+                            break
+
+            except Exception as e:
+                print("Mango price error:", e)
+
+
         name = "Unknown product"
 
         # 1. Open Graph title
